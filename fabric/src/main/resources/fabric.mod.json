@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "cobblexaeroicons",
+	"version": "${version}",
+	"name": "Cobblemon: Xaeros Compatibility",
+	"description": "Allows Xaero's mods to read Cobblemon layers.",
+	"authors": [
+		"SharKz",
+		"Lvnatic"
+	],
+	"license": "All Rights Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"es.stellarmc.cobblexaeroicons.CobbleXaeroIconsFabric"
+		]
+	},
+	"mixins": [
+		"cobblexaeroicons.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*",
+		"cobblemon": ">=1.8.0",
+		"xaerominimap": ">=25.2.0"
+	}
+}

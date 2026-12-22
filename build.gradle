@@ -1,0 +1,69 @@
+plugins {
+    id 'base'
+    id 'dev.architectury.loom' version "${loom_version}" apply false
+}
+
+subprojects {
+    apply plugin: 'dev.architectury.loom'
+    group = rootProject.maven_group
+    version = rootProject.mod_version
+    base.archivesName = "${rootProject.archives_base_name}-${project.name}-${minecraft_version}"
+
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(21)
+        withSourcesJar()
+    }
+    sourceSets.main.java.srcDir rootProject.file('common/src/main/java')
+    sourceSets.main.resources.srcDir rootProject.file('common/src/main/resources')
+
+    repositories {
+        mavenCentral()
+        maven { url = "https://maven.neoforged.net/releases/" }
+        exclusiveContent {
+            forRepository { maven { url = 'https://artefacts.cobblemon.com/releases' } }
+            filter { includeGroup 'com.cobblemon' }
+        }
+        exclusiveContent {
+            forRepository { maven { url = 'https://thedarkcolour.github.io/KotlinForForge/' } }
+            filter { includeGroup 'thedarkcolour' }
+        }
+        exclusiveContent {
+            forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+            filter { includeGroup 'maven.modrinth' }
+        }
+    }
+
+    def minimap = "maven.modrinth:xaeros-minimap:${project.name}-${minecraft_version}-${xaero_minimap_version}"
+    configurations.create('minimapArchive') { transitive = false }
+    dependencies {
+        minecraft "net.minecraft:minecraft:${minecraft_version}"
+        mappings loom.officialMojangMappings()
+        modImplementation "com.cobblemon:${project.name}:${cobblemon_version}"
+        modImplementation minimap
+        minimapArchive minimap
+        modRuntimeOnly "maven.modrinth:xaeros-world-map:${project.name}-${minecraft_version}-${xaero_worldmap_version}"
+    }
+
+    // Loom's dev classpath needs the nested library separately.
+    def nested = zipTree(configurations.minimapArchive.singleFile).matching {
+        include 'META-INF/**/xaerolib-*.jar'
+    }.singleFile
+    dependencies { modRuntimeOnly files(nested) }
+
+    loom.runs.client {
+        programArgs '--width', '1600', '--height', '900'
+        if (project.hasProperty('devrun')) vmArg '-Dcobblexaeroicons.devrun=true'
+    }
+    tasks.withType(JavaCompile).configureEach {
+        options.release = 21
+        options.encoding = 'UTF-8'
+    }
+    processResources {
+        inputs.property 'version', project.version
+        filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
+            expand version: project.version
+        }
+    }
+    jar { exclude 'es/stellarmc/cobblexaeroicons/dev/**' }
+}
+tasks.named('build') { dependsOn ':fabric:build', ':neoforge:build' }

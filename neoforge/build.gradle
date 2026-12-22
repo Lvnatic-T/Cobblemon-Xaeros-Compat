@@ -1,0 +1,7 @@
+dependencies {
+    compileOnly "org.jetbrains.kotlin:kotlin-stdlib:2.2.20"
+    neoForge "net.neoforged:neoforge:${neoforge_version}"
+    forgeRuntimeLibrary("thedarkcolour:kotlinforforge-neoforge:${kotlin_neo_version}") {
+        exclude group: 'net.neoforged.fancymodloader', module: 'loader'
+    }
+}
