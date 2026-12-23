@@ -1,23 +1,23 @@
-# CobbleXaeroIcons Wiki
+# Cobblemon: Xaero's Compatibility
+Xaero's Compat is a library mod that lets Resource Packs define custom Xaero's Minimap and World Map icons for Pokémon from Cobblemon based on their textures, model layers, aspects and live battle state.
 
-CobbleXaeroIcons lets resource packs define custom Xaero's Minimap and World Map radar icons for Cobblemon Pokémon based on their textures, model layers, Cobblemon aspects, and live battle state.
+---   
+
+**The mod does nothing on its own it just serves as a library for Cobblemon Icon packs to make more variations without having to modify resolvers.**
 
 ---
 
-## 1. File Location
-
+## 1. File Locations
 Place your custom mapping JSON files inside a resource pack at:
 
-```text
+```
 assets/xaerominimap/entity/icon/cobblemon/<any_name>.json
 ```
 
-All `.json` files in that directory are loaded automatically when resource packs load or reload (`F3 + T`). Higher-priority resource packs override rules with the same key from lower-priority packs.
-
----
+All `.json` files in that directory are loaded automatically when resource packs load or reload (`F3 + T`).     
+Higher-priority resource packs override rules with the same key from lower-priority packs.
 
 ## 2. JSON Format
-
 You can either wrap your entries in a `"variants"` object (same style as Xaero's `pokemon.json`) or declare them directly at the root of the JSON object. Any key starting with `_` is ignored and can be used for notes or comments.
 
 ```json
@@ -33,10 +33,7 @@ You can either wrap your entries in a `"variants"` object (same style as Xaero's
 
 Icon values use standard Xaero radar icon syntax (for example `model`, `sprite:<path>`, or `outlined_sprite:<path>`).
 
----
-
 ## 3. Key Syntax
-
 A mapping key has a **target** and optional **qualifiers**:
 
 ```text
@@ -44,6 +41,8 @@ A mapping key has a **target** and optional **qualifiers**:
 ```
 
 Both `#` and `@` are completely optional and can be written in either order (`#shiny@in_battle` or `@in_battle#shiny`). Matching is case-insensitive.
+
+--- 
 
 ### Targets
 
@@ -57,12 +56,15 @@ Both `#` and `@` are completely optional and can be written in either order (`#s
 
 > Cosmetic spot layers (such as Spinda's `spots` layers) are skipped automatically so they do not flood the icon cache.
 
-### Optional Aspects (`#`)
+--- 
 
+### Optional Aspects (`#`)
 Require one or more active Cobblemon aspects (comma-separated):
 
 - `cobblemon:pikachu#shiny` — matches only shiny Pikachus.
 - `cobblemon:pikachu#female,shiny` — matches only female shiny Pikachus.
+
+--- 
 
 ### Optional States (`@`)
 
@@ -91,8 +93,6 @@ Examples:
 - `cobblemon:lapras@underwater,riding` — shown when Lapras is submerged underwater while being ridden.
 - `default@in_battle` — global battle icon for any Pokémon without a more specific `@in_battle` rule.
 
----
-
 ## 4. Resolution Priority
 
 When multiple rules match the same Pokémon, CobbleXaeroIcons resolves them in this order:
@@ -106,13 +106,10 @@ When multiple rules match the same Pokémon, CobbleXaeroIcons resolves them in t
 4. **Unconditional rules** (no `#` and no `@`), checking `full texture + layers` -> `layers` -> `base texture` -> `species`.
 5. **Xaero `default` fallback** from `pokemon.json`.
 
----
-
 ## 5. Debugging In-Game
-
 Run the client command:
 
-```text
+```
 /cobblexaeroicons variants [radius]
 ```
 
