@@ -1,5 +1,7 @@
 plugins {
     id 'base'
+    id 'co.uzzu.dotenv.gradle' version '4.0.0'
+    id 'me.modmuss50.mod-publish-plugin' version '1.1.0'
     id 'dev.architectury.loom' version "${loom_version}" apply false
 }
 
@@ -67,3 +69,40 @@ subprojects {
     jar { exclude 'es/stellarmc/cobblexaeroicons/dev/**' }
 }
 tasks.named('build') { dependsOn ':fabric:build', ':neoforge:build' }
+
+def token = env.fetchOrNull('MODRINTH_TOKEN')?.trim()
+def modrinthId = project.modrinth_id.trim()
+def preview = providers.gradleProperty('preview').isPresent() || !token || !modrinthId
+
+publishMods {
+    changelog = rootProject.file('CHANGELOG.md').getText('UTF-8')
+    type = STABLE
+    dryRun = preview
+
+    def mrOptions = modrinthOptions {
+        accessToken = preview ? '' : token
+        projectId = modrinthId
+        minecraftVersions.add(rootProject.minecraft_version)
+    }
+
+    ['fabric': 'Fabric', 'neoforge': 'NeoForge'].each { loader, label ->
+        def jarTask = project(":${loader}").tasks.named('remapJar')
+        modrinth("modrinth${label}") {
+            from mrOptions
+            file.set(jarTask.flatMap { it.archiveFile })
+            version = "${rootProject.mod_version}+${rootProject.minecraft_version}-${loader}"
+            displayName = "Cobblemon: Xaeros Compatibility ${rootProject.mod_version} [${label} ${rootProject.minecraft_version}]"
+            modLoaders.add(loader)
+            requires('cobblemon')
+            requires('xaeros-minimap')
+            optional('xaeros-world-map')
+            if (loader == 'fabric') requires('fabric-api')
+        }
+    }
+}
+
+tasks.named('publishMods') {
+    doLast {
+        if (preview) logger.lifecycle('Modrinth preview only. Nothing uploaded. Check -Ppreview, MODRINTH_TOKEN and modrinth_id.')
+    }
+}
