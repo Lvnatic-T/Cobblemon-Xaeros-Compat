@@ -9,6 +9,7 @@
 		"Lvnatic"
 	],
 	"license": "All Rights Reserved",
+	"icon": "icon.png",
 	"environment": "client",
 	"entrypoints": {
 		"client": [

@@ -8,6 +8,7 @@ version="${version}"
 displayName="Cobblemon: Xaeros Compatibility"
 authors="SharKz, Lvnatic"
 description='''Allows Xaero's mods to read Cobblemon layers.'''
+logoFile = "icon.png"
 
 [[mixins]]
 config="cobblexaeroicons.mixins.json"
